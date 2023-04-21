@@ -12,7 +12,7 @@ import { WalletMultiButton } from "@solana/wallet-adapter-react-ui";
 import MobileChat from "../../components/Chat/MobileChat";
 import Head from "next/head";
 import Playhistory from "../../components/Playhistory";
-import { API_URL, NEXT_COOLDOWN, SOL_PRICE_API } from "../../config";
+import { API_URL, GRAVE_API_URL, NEXT_COOLDOWN, SOL_PRICE_API } from "../../config";
 import Terms from "../../components/Terms";
 import { useQuery } from "@tanstack/react-query";
 import { errorAlert, warningAlert } from "../../components/ToastGroup";
@@ -62,6 +62,9 @@ export default function Rooms(props: {
   }, []);
 
   const handleBet = async () => {
+    alert("here")
+    console.log("Router:        ", router.query.type);
+
     if (betAmount < 0.05) {
       errorAlert("Please enter the correct amount!");
       return;
@@ -77,20 +80,27 @@ export default function Rooms(props: {
           );
           return;
         }
+        console.log("Router:        ", router.query.type);
         await enterGame(
           wallet,
           new PublicKey(gameData.pda),
           betAmount,
           setIsBetLoading,
-          gameData.endTimestamp
+          gameData.endTimestamp,
+          router.query.type as string
         );
       } else {
-        await playGame(wallet, betAmount, setIsBetLoading);
+        await playGame(wallet, betAmount, setIsBetLoading, router.query.type as string);
       }
     } catch (error) {
       console.log(error);
     }
   };
+
+  
+  useEffect(() => {
+    console.log("router>>>>>>>>>>>", router.query)
+  },[])
 
   const handleBetAmount = (value: number) => {
     if (value < 0) return;
@@ -103,7 +113,10 @@ export default function Rooms(props: {
 
   const getWinners = async () => {
     try {
-      const response = await fetch(API_URL + "getWinners");
+      let api; 
+      if (router.query.type === "tower") api = API_URL;
+      else if (router.query.type === "grave") api = GRAVE_API_URL;
+      const response = await fetch(api + "getWinners");
       const data = await response.json();
       setRecentWinners(data?.slice(0, 3));
     } catch (error) {
@@ -113,7 +126,10 @@ export default function Rooms(props: {
 
   const getSum = async () => {
     try {
-      const response = await fetch(API_URL + "getTotalSum");
+      let api; 
+      if (router.query.type === "tower") api = API_URL;
+      else if (router.query.type === "grave") api = GRAVE_API_URL;
+      const response = await fetch(api + "getTotalSum");
       const data = await response.json();
       if (data) {
         setTotalWins(data as number);
@@ -125,7 +141,10 @@ export default function Rooms(props: {
 
   const getTotalCount = async () => {
     try {
-      const response = await fetch(API_URL + "getTimes");
+      let api; 
+      if (router.query.type === "tower") api = API_URL;
+      else if (router.query.type === "grave") api = GRAVE_API_URL;
+      const response = await fetch(api + "getTimes");
       const data = await response.json();
       console.log(data);
       if (data) {
@@ -162,9 +181,9 @@ export default function Rooms(props: {
       <Head>
         <title>
         {
-        router.query.type==="infinite"?"infinite":
-        router.query.type==="seaweed"?"seaweed":
-        "shrink"
+        router.query.type==="tower"?"tower":
+        router.query.type==="grave"?"grave":
+        "infinite"
         }
         </title>
         <meta
@@ -175,7 +194,7 @@ export default function Rooms(props: {
         <link rel="icon" href="/favicon.ico" />
       </Head>
       <div className={`flex flex-col xl:flex-row min-h-[100vh] bg-cover bg-no-repeat w-full overflow-x-hidden flex-wrap 
-      ${router.query.type==="infinite"?"bg-bg":router.query.type==="seaweed"?"":""}
+      ${router.query.type==="tower"?"bg-bg":router.query.type==="grave"?"":""}
       `}>
         <div className="absolute w-full left-0 top-0">
           <button
@@ -314,7 +333,7 @@ export default function Rooms(props: {
                   {wallet.publicKey ? (
                     <button
                       className="bg-[#7E49F0] xl:my-8 my-5 rounded-2xl text-[16px] xl:text-[20px] text-white-100 font-bold text-center xl:py-4 py-2"
-                      onClick={handleBet}
+                      onClick={() => handleBet()}
                       disabled={isBetLoading}
                     >
                       {isBetLoading ? (

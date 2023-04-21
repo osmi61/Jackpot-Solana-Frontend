@@ -19,6 +19,7 @@ export default function Chat(props: {
   const { messages, onlined } = useSocket();
   const [message, setMessage] = useState("");
   const [isSound, setIsSound] = useState(false);
+  
   const handleMessage = (value: string) => {
     setMessage(value);
   };

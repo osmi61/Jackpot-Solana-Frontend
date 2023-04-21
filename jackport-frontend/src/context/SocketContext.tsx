@@ -8,7 +8,14 @@ import {
   Player,
   ServerToClientEvents,
 } from "../utils/type";
-import { API_URL, CLEAR_COOLDOWN, SOCKET_URL } from "../config";
+import {
+  API_URL,
+  CLEAR_COOLDOWN,
+  GRAVE_API_URL,
+  GRAVE_SOCKET_URL,
+  SOCKET_URL,
+} from "../config";
+import { useRouter } from "next/router";
 
 const { publicRuntimeConfig } = getConfig();
 export type SocketType = Socket<ServerToClientEvents, ClientToServerEvents>;
@@ -53,6 +60,8 @@ const SocketProvider = (props: { children: any }) => {
     pda: string;
     gameStarted: boolean;
   }>();
+
+  const router = useRouter();
 
   const [recentWinners, setRecentWinner] = useState();
 
@@ -210,7 +219,6 @@ const SocketProvider = (props: { children: any }) => {
     socket?.on("chatUpdated", async ([...msgs]: ChatType[]) => {
       setMessages(msgs);
     });
-
     return () => {
       socket?.off("connectionUpdated");
       socket?.off("startGame");
