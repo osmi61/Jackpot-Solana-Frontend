@@ -1,7 +1,6 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable @next/next/no-img-element */
 import { useWallet } from "@solana/wallet-adapter-react";
-import { WalletMultiButton } from "@solana/wallet-adapter-react-ui";
 import { LAMPORTS_PER_SOL } from "@solana/web3.js";
 import React, { useEffect, useMemo, useState } from "react";
 import Sound from "react-sound";
@@ -17,7 +16,6 @@ export default function Tower(props: {
   const wallet = useWallet();
 
   const { gameData } = useSocket();
-  const { winner, resultHeight } = useSocket();
   const [isBetSound, setIsBetSound] = useState(false);
   const sumPots = useMemo(() => {
     if (gameData && gameData && gameData.players) {
